@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý Product</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar('products')}"></div>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Danh sách Product</h4>
+        <button type="button" class="btn btn-primary" onclick="openCreateProductModal()">
+            <i class="fa-solid fa-plus me-1"></i> Thêm Product
+        </button>
+    </div>
+
+    <div id="productAlert"></div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th style="width: 70px;">ID</th>
+                        <th style="width: 90px;">Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Giảm giá (%)</th>
+                        <th class="text-end">Số lượng</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="width: 140px;">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody id="productTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="createProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="addProductForm" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="newProductName" class="form-label">Tên sản phẩm</label>
+                            <input type="text" class="form-control" id="newProductName" name="productName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="newProductCategory" class="form-label">Category</label>
+                            <select class="form-select" id="newProductCategory" name="categoryId" required></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="newProductPrice" class="form-label">Đơn giá</label>
+                            <input type="number" step="any" min="0" class="form-control" id="newProductPrice" name="unitPrice" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="newProductDiscount" class="form-label">Giảm giá (%)</label>
+                            <input type="number" step="any" min="0" class="form-control" id="newProductDiscount" name="discount" value="0" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="newProductQuantity" class="form-label">Số lượng</label>
+                            <input type="number" min="0" class="form-control" id="newProductQuantity" name="quantity" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="newProductStatus" class="form-label">Trạng thái</label>
+                            <select class="form-select" id="newProductStatus" name="status" required>
+                                <option value="1">Đang bán</option>
+                                <option value="0">Ngừng bán</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="newProductImage" class="form-label">Hình ảnh</label>
+                            <input type="file" class="form-control" id="newProductImage" name="imageFile" accept="image/*">
+                        </div>
+                        <div class="col-12">
+                            <label for="newProductDescription" class="form-label">Mô tả</label>
+                            <textarea class="form-control" id="newProductDescription" name="description" rows="3" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="updateProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="updateProductForm" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cập nhật Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editProductId" name="productId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="editProductName" class="form-label">Tên sản phẩm</label>
+                            <input type="text" class="form-control" id="editProductName" name="productName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editProductCategory" class="form-label">Category</label>
+                            <select class="form-select" id="editProductCategory" name="categoryId" required></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editProductPrice" class="form-label">Đơn giá</label>
+                            <input type="number" step="any" min="0" class="form-control" id="editProductPrice" name="unitPrice" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editProductDiscount" class="form-label">Giảm giá (%)</label>
+                            <input type="number" step="any" min="0" class="form-control" id="editProductDiscount" name="discount" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editProductQuantity" class="form-label">Số lượng</label>
+                            <input type="number" min="0" class="form-control" id="editProductQuantity" name="quantity" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editProductStatus" class="form-label">Trạng thái</label>
+                            <select class="form-select" id="editProductStatus" name="status" required>
+                                <option value="1">Đang bán</option>
+                                <option value="0">Ngừng bán</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editProductImage" class="form-label">Hình ảnh mới (tùy chọn)</label>
+                            <input type="file" class="form-control" id="editProductImage" name="imageFile" accept="image/*">
+                            <div id="editProductImagePreview" class="mt-2"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="editProductDescription" class="form-label">Mô tả</label>
+                            <textarea class="form-control" id="editProductDescription" name="description" rows="3" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    const contextPath = /*[[@{/}]]*/ '/';
+</script>
+<script th:src="@{/js/products.js}"></script>
+</body>
+</html>
